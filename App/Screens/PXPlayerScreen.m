@@ -10,6 +10,7 @@
 
 #import <AVFoundation/AVFoundation.h>
 #import "PXServer.h"
+#import "JFClient.h"
 #import "PXRouter.h"
 #import "PXMusicPlayer.h"
 #import "PXKeepAwake.h"
@@ -346,7 +347,7 @@ static __weak PXPlayerScreen *gCurrentPlayer;   // for remote control (Companion
     PXLog(@"player: url %@", u);
 #endif
 
-    AVPlayerItem *pi = [AVPlayerItem playerItemWithURL:pb[@"url"]];
+    AVPlayerItem *pi = [[JFClient shared] playerItemForURL:pb[@"url"]];   // sends the auth header (Jellyfin 12)
     // iOS 8 AVPlayer sometimes fails (-11800) to replace an HLS item while the
     // old one is still attached (stream changes mid-playback). Rebuild it.
     if (_player) {

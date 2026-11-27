@@ -1,4 +1,5 @@
 #import "PXMusicPlayer.h"
+#import "JFClient.h"
 #import <AVFoundation/AVFoundation.h>
 #import "PXItem.h"
 #import "PXServer.h"
@@ -171,7 +172,7 @@ NSString *const PXMusicDidChange = @"PXMusicDidChange";
         me->_session = r[@"session"];
         me->_sessionServer = server;
         PXLog(@"music: %@ (%@)", track.title, [r[@"directPlay"] boolValue] ? @"direct" : @"converted");
-        [me->_player replaceCurrentItemWithPlayerItem:[AVPlayerItem playerItemWithURL:r[@"url"]]];
+        [me->_player replaceCurrentItemWithPlayerItem:[[JFClient shared] playerItemForURL:r[@"url"]]];
         me->_player.volume = me.volume;
         [me->_player play];
         me->_lastReport = 0;

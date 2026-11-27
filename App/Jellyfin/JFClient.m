@@ -1,4 +1,5 @@
 #import "JFClient.h"
+#import <AVFoundation/AVFoundation.h>
 #import "PXSettings.h"
 #import "PXLog.h"
 #import <Security/Security.h>
@@ -192,6 +193,20 @@ static NSArray *jfExtraAnchors(void) {
     if (self.token.length) [q addObject:[@"api_key=" stringByAppendingString:jfEncode(self.token)]];
     return [NSURL URLWithString:[base stringByAppendingFormat:@"%@%@", [base rangeOfString:@"?"].location == NSNotFound ? @"?" : @"&",
                                 [q componentsJoinedByString:@"&"]]];
+}
+
+#pragma mark - Playback
+
+- (id)playerItemForURL:(NSURL *)url {
+    if (!url) return nil;
+    NSURL *server = self.serverURL.length ? [NSURL URLWithString:self.serverURL] : nil;
+    BOOL ours = server && [url.host isEqualToString:server.host] &&
+                [(url.port ?: @0) isEqual:(server.port ?: @0)];
+    if (!ours || !self.token.length) return [AVPlayerItem playerItemWithURL:url];
+    // "AVURLAssetHTTPHeaderFieldsKey" is honoured by AVFoundation on iOS 7+ (not in the
+    // public headers before iOS 16); the headers go on the playlist and every segment.
+    NSDictionary *opts = @{ @"AVURLAssetHTTPHeaderFieldsKey": @{ @"Authorization": [self authHeader] } };
+    return [AVPlayerItem playerItemWithAsset:[AVURLAsset URLAssetWithURL:url options:opts]];
 }
 
 #pragma mark - TLS

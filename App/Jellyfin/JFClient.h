@@ -10,6 +10,12 @@ typedef void (^JFBlock)(id json, NSError *error);
 
 + (instancetype)shared;
 
+// AVPlayerItem for a Jellyfin stream URL that also sends the Authorization header.
+// Jellyfin 12 rejects `api_key` in the URL unless EnableLegacyAuthorization is on, and HLS
+// segment URLs carry no key at all, so AVPlayer has to send the header on every request.
+// Other URLs get a plain item.
+- (id)playerItemForURL:(NSURL *)url;
+
 @property (nonatomic, readonly) NSString *serverURL;   // http://host:8096, no trailing slash
 @property (nonatomic, readonly) NSString *token;
 @property (nonatomic, readonly) NSString *userId;
