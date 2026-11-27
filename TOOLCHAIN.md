@@ -35,7 +35,7 @@ make RELEASE=1
 
 ## macOS without Xcode 6.4 (current Xcode + iOS 10.3 SDK)
 
-Builds with Xcode 26.2 on Apple Silicon (on-device test on an AppleTV3,2 / iOS 8.4.4 pending). This
+Built with Xcode 26.2 on Apple Silicon and tested on an AppleTV3,2 (iOS 8.4.4) against Jellyfin 12.4: sign-in, browsing and HLS transcode playback (1080p, 0 dropped frames). This
 avoids the Xcode 6.4 download. Use the `iPhoneOS10.3.sdk` from
 [theos/sdks](https://github.com/theos/sdks), the newest SDK that still has armv7 stubs:
 
