@@ -33,6 +33,29 @@ make RELEASE=1
 
 `ld64-242` is an x86_64 binary; on Apple Silicon it needs Rosetta.
 
+## macOS without Xcode 6.4 (current Xcode + iOS 10.3 SDK)
+
+Builds with Xcode 26.2 on Apple Silicon (on-device test on an AppleTV3,2 / iOS 8.4.4 pending). This
+avoids the Xcode 6.4 download. Use the `iPhoneOS10.3.sdk` from
+[theos/sdks](https://github.com/theos/sdks), the newest SDK that still has armv7 stubs:
+
+```sh
+make RELEASE=1 \
+  SDK=/path/to/iPhoneOS10.3.sdk \
+  LD64=$PWD/scripts/ld-modern.sh \
+  CC="xcrun clang -fno-objc-convert-messages-to-runtime-calls"
+```
+
+- `-fno-objc-convert-messages-to-runtime-calls`: a current clang otherwise emits calls to
+  `objc_alloc`, which only exists from iOS 12.2, and the bundle fails to load on iOS 8.
+  This is the likely cause of the "newer linkers crash on iOS 8" problem.
+- `scripts/ld-modern.sh` runs the current `ld` and leaves symbols that iOS 8 has but the
+  10.3 SDK's armv7 stubs lack (`objc_msgSend_stret`, SjLj unwinding, integer division
+  helpers) to be resolved by dyld at load time.
+
+Check the result: `nm -u build/JellyfinATV3.frappliance/JellyfinATV3 | grep objc_alloc`
+should only print `_objc_allocateClassPair`.
+
 ## Linux
 
 A cross-compiling clang is enough. Point `TOOLCHAIN` at a directory containing
