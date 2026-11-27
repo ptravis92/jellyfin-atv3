@@ -141,15 +141,16 @@ static void migrateOldData(void) {
 }
 
 // Home screen tile icon. ATV 7.x asks BRApplianceIconManager for every tile;
-// for a merchant tile like ours it loads <bundle id>@1080.png from its cache
+// for a merchant tile like ours it loads <bundle id>@<output>.png from its cache
 // (Caches/AppleTV/MainMenu), normally filled by downloading menuIconURL, which
 // never happens for a file:// URL: the tile stays a black brick. Put our icon
-// there ourselves, in the stock format (284x161, 1 px transparent margin,
-// rounded corners), before the menu is built.
-static void PXInstallMenuIcon(void) {
-    NSString *src = [PXKitBundle() pathForResource:@"MenuIcon" ofType:@"png"];
+// there ourselves, in the stock formats, before the menu is built. The name
+// follows the TV output: @1080 (284x161, 1 px transparent margin, rounded
+// corners) at 1080p, @720 (188x108) at 720p, so install both.
+static void PXInstallMenuIcon(NSString *resource, NSString *suffix) {
+    NSString *src = [PXKitBundle() pathForResource:resource ofType:@"png"];
     NSString *dir = @"/var/mobile/Library/Caches/AppleTV/MainMenu";
-    NSString *dst = [dir stringByAppendingPathComponent:[PXKitBundle().bundleIdentifier stringByAppendingString:@"@1080.png"]];
+    NSString *dst = [dir stringByAppendingPathComponent:[PXKitBundle().bundleIdentifier stringByAppendingString:suffix]];
     NSData *want = src ? [NSData dataWithContentsOfFile:src] : nil;
     if (!want || [[NSData dataWithContentsOfFile:dst] isEqualToData:want]) return;
     [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:NULL];
@@ -168,7 +169,8 @@ __attribute__((constructor)) static void PXInit(void) {
         const char *base = objc_getClass("BRBaseAppliance") ? "BRBaseAppliance" : "BRAppliance";
         Class c = PXCreateSubclass("PXAppliance", base, [PXApplianceTemplate class]);
         PXLog(@"PXAppliance created: %@ (super %s)", c, base);
-        PXInstallMenuIcon();
+        PXInstallMenuIcon(@"MenuIcon", @"@1080.png");
+        PXInstallMenuIcon(@"MenuIcon720", @"@720.png");
 #ifdef DEBUG
         dispatch_async(dispatch_get_main_queue(), ^{ PXRegisterDevCommands(); PXDebugStart(); });
 #endif
