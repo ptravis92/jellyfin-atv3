@@ -23,6 +23,7 @@ static const CGFloat kKbX = 110, kKey = 76, kKeyGap = 10;
     NSInteger _kr, _kc;
     NSMutableArray *_boxes;         // Quick Connect code digits
     NSString *_secret;
+    NSString *_code;            // Quick Connect code to show (not the secret)
     NSDate *_codeTime;
     NSInteger _step;                // 0 = address, 1 = Quick Connect
     BOOL _busy, _done, _gone;
@@ -265,7 +266,7 @@ static const CGFloat kKbX = 110, kKey = 76, kKeyGap = 10;
 
 - (void)updateCode {
     for (NSUInteger i = 0; i < _boxes.count; i++)
-        PXSetText(_boxes[i][1], i < _secret.length ? [_secret substringWithRange:NSMakeRange(i, 1)] : @"");
+        PXSetText(_boxes[i][1], i < _code.length ? [_code substringWithRange:NSMakeRange(i, 1)] : @"");
 }
 
 - (void)showCode {
@@ -295,6 +296,7 @@ static const CGFloat kKbX = 110, kKey = 76, kKeyGap = 10;
             return;
         }
         me->_secret = secret;
+        me->_code = code;
         me->_codeTime = [NSDate date];
         PXLog(@"link: Quick Connect code %@", code);
         PXSetText(me->_status, PXL(@"En attente de la validation dans Jellyfin…"));
